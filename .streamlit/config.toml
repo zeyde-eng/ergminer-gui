@@ -1,0 +1,8 @@
+# ERGminer logo theme (maroon + gold)
+[theme]
+base = "light"
+primaryColor = "#6B0F2E"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#FBF1DC"
+textColor = "#3A0A1A"
+font = "sans serif"
