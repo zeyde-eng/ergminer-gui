@@ -1,0 +1,2 @@
+# ergminer-gui
+
