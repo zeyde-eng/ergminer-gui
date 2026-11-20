@@ -22,9 +22,11 @@ from ergminer import DelayConfig, ERGMiner, conformance_erg, erg_to_ergml, play_
 from ergminer.erg_playback import ERGPlayback
 
 LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                    "icon", "ergminer_logo_v2_app_icon.png")
+                    "icon", "ergminer_logo.png")
+TAB_ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "icon", "ergminer_icon_only.png")
 
-st.set_page_config(page_title="ERGminer GUI", page_icon=LOGO, layout="wide")
+st.set_page_config(page_title="ERGminer GUI", page_icon=TAB_ICON, layout="wide")
 
 # Session state holds data/results across Streamlit reruns.
 SS = st.session_state
