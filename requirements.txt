@@ -1,0 +1,6 @@
+# Dependencies for Streamlit Community Cloud (and local installs).
+# ergminer is pinned: app.py patches ergminer 0.2.3 internals.
+ergminer==0.2.3
+streamlit>=1.50
+pandas
+pm4py

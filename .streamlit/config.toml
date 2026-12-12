@@ -6,3 +6,10 @@ backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#FBF1DC"
 textColor = "#3A0A1A"
 font = "sans serif"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+# Hide developer menu items for visitors on the hosted app.
+toolbarMode = "viewer"

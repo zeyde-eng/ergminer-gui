@@ -34,9 +34,9 @@ for key in ("raw_df", "log_df", "cols", "miner", "erg", "sim_log", "trace", "pb_
     SS.setdefault(key, None)
 
 
-# ── ergminer 0.2.2 workarounds ───────────────────────────────────────────────
+# ── ergminer 0.2.3 workarounds ───────────────────────────────────────────────
 def _patched_get_event_log(self):
-    """Workaround for ergminer 0.2.2: when the only end event is the silent
+    """Workaround for ergminer 0.2.2–0.2.3: when the only end event is the silent
     synthetic 'End' node it is never logged, so the upstream filter drops
     every case. Track completion via processed end nodes instead."""
     cols = ['case_id', 'timestamp', 'activity_name', 'resource_id']
