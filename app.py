@@ -34,9 +34,9 @@ for key in ("raw_df", "log_df", "cols", "miner", "erg", "sim_log", "trace", "pb_
     SS.setdefault(key, None)
 
 
-# ── ergminer 0.2.3 workarounds ───────────────────────────────────────────────
+# ── ergminer 0.2.4 workarounds ───────────────────────────────────────────────
 def _patched_get_event_log(self):
-    """Workaround for ergminer 0.2.2–0.2.3: when the only end event is the silent
+    """Workaround for ergminer 0.2.2–0.2.4: when the only end event is the silent
     synthetic 'End' node it is never logged, so the upstream filter drops
     every case. Track completion via processed end nodes instead."""
     cols = ['case_id', 'timestamp', 'activity_name', 'resource_id']
@@ -46,7 +46,7 @@ def _patched_get_event_log(self):
     done = getattr(self, "_completed_cases", None)
     if done is not None:
         df = df[df['case_id'].isin(done)]
-    return df.sort_values(['timestamp', 'case_id']).reset_index(drop=True)
+    return df.sort_values(['timestamp', 'case_id'], kind='stable').reset_index(drop=True)
 
 
 _orig_process = ERGPlayback._process
@@ -320,11 +320,18 @@ with tab_mine:
         if st.button("Run mining", type="primary"):
             cfg = DelayConfig(imm_thr, imm_frac, blk_frac, int(min_n), min_p, ks_tol)
             miner = ERGMiner(verbose=False, delay_config=cfg)
+            # ERGMiner needs a resource column; for a log without one, mine with
+            # an all-empty column, as ergminer.discover_erg does.
+            mine_df, mine_res = SS.log_df, c["res"]
+            if mine_res is None:
+                mine_df = SS.log_df.copy()
+                mine_df["_no_resource"] = None
+                mine_res = "_no_resource"
             with st.status("Mining ERG…", expanded=True) as status:
                 try:
-                    miner.mine(dataframe=SS.log_df, case_id_col=c["case"],
+                    miner.mine(dataframe=mine_df, case_id_col=c["case"],
                                activity_col=c["act"], timestamp_col=c["ts"],
-                               resource_col=c["res"],
+                               resource_col=mine_res,
                                case_attributes=case_attrs or None,
                                remove_incomplete_partial_traces=c["remove_inc"],
                                min_events_per_trace=c["min_ev"], erg_name=erg_name)

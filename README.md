@@ -1,6 +1,6 @@
 # ergminer-gui
 
-Streamlit GUI for [ERGminer](https://github.com/zeyde-eng/ERG_miner): load an event
+Streamlit GUI for [ERGminer](https://github.com/zeyde-eng/ergminer): load an event
 log, mine an Event Relationship Graph (ERG), inspect state variables, and run
 playback / conformance checks.
 
