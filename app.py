@@ -489,8 +489,12 @@ with tab_play:
             c_seed = c3.number_input("Base seed", 0, 10**6, 42, key="c_seed")
             if st.button("Run conformance", type="primary"):
                 c = SS.cols
-                # Use the miner's (resource-expanded) log so activity names match nodes.
-                log = SS.miner.event_log_df
+                # Pass the log as loaded, with plain activity names: the checker
+                # expands them to node names ('START_SERVICE (System1_M1)') from
+                # the resource column itself.  The miner's event_log_df is already
+                # expanded, so names were expanded twice, matched no node, and
+                # variant coverage, node visit and arc firing checks scored ~0.
+                log = SS.log_df
                 with st.spinner("Simulating & checking…"):
                     try:
                         SS.sim_log = play_out(erg, n=int(n_sims), sim_time=c_time,
