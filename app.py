@@ -34,53 +34,6 @@ for key in ("raw_df", "log_df", "cols", "miner", "erg", "sim_log", "trace", "pb_
     SS.setdefault(key, None)
 
 
-# ── ergminer 0.2.4 workarounds ───────────────────────────────────────────────
-def _patched_get_event_log(self):
-    """Workaround for ergminer 0.2.2–0.2.4: when the only end event is the silent
-    synthetic 'End' node it is never logged, so the upstream filter drops
-    every case. Track completion via processed end nodes instead."""
-    cols = ['case_id', 'timestamp', 'activity_name', 'resource_id']
-    if not self._log:
-        return pd.DataFrame(columns=cols)
-    df = pd.DataFrame(self._log)
-    done = getattr(self, "_completed_cases", None)
-    if done is not None:
-        df = df[df['case_id'].isin(done)]
-    return df.sort_values(['timestamp', 'case_id'], kind='stable').reset_index(drop=True)
-
-
-_orig_process = ERGPlayback._process
-
-
-def _patched_process(self, time, case_id, node_id):
-    """Record cases that reach an end node, then run the original handler."""
-    if node_id in self.end_events:
-        if not hasattr(self, "_completed_cases"):
-            self._completed_cases = set()
-        self._completed_cases.add(case_id)
-    _orig_process(self, time, case_id, node_id)
-
-
-ERGPlayback._process = _patched_process
-ERGPlayback.get_event_log = _patched_get_event_log
-
-# Same issue in conformance_erg: it filters the observed log to cases that
-# contain an end-event activity, which never matches the synthetic 'End' node.
-import ergminer.conformance as _conf_mod
-from ergminer.erg_playback import parse_ergml as _parse_ergml
-
-
-def _parse_ergml_real_ends(path):
-    """parse_ergml() variant that drops silent synthetic end nodes."""
-    name, nodes, arcs_from, starts, ends, caps, t = _parse_ergml(path)
-    ends = [e for e in ends
-            if e in nodes and nodes[e].event_type not in ERGPlayback._SILENT_TYPES]
-    return name, nodes, arcs_from, starts, ends, caps, t
-
-
-_conf_mod.parse_ergml = _parse_ergml_real_ends
-
-
 # ── Helpers ──────────────────────────────────────────────────────────────────
 class RecordingPlayback(ERGPlayback):
     """ERGPlayback that records the global state after every processed event."""
